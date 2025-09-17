@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>색깔 단어 맞추기 게임</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,'Noto Sans KR',sans-serif;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-height:100vh;padding:20px;box-sizing:border-box}
+    h1{font-size:28px;margin:20px 0;text-align:center}
+    #target{font-size:32px;font-weight:700;margin:20px 0;}
+    #grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:400px;margin-top:20px}
+    .cell{display:flex;align-items:center;justify-content:center;padding:20px;border-radius:8px;font-size:20px;font-weight:600;cursor:pointer;user-select:none;transition:transform 0.15s}
+    .cell:active{transform:scale(0.9)}
+    #overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-size:24px;display:none;z-index:10}
+    button{margin-top:20px;padding:10px 16px;border:none;border-radius:8px;background:#4ade80;color:#111;font-weight:700;font-size:18px;cursor:pointer}
+  </style>
+</head>
+<body>
+  <h1>색깔 단어 맞추기</h1>
+  <div id="target">Loading...</div>
+  <div id="grid"></div>
+  <div id="overlay">
+    <div>🎉 성공! 모든 글씨를 제거했습니다.</div>
+    <button id="restart">다시 시작</button>
+  </div>
+  <script>
+    const colors = [
+      {name:"빨간색",css:"red"},
+      {name:"노란색",css:"yellow"},
+      {name:"초록색",css:"green"},
+      {name:"보라색",css:"purple"}
+    ];
+
+    const targetEl = document.getElementById('target');
+    const gridEl = document.getElementById('grid');
+    const overlay = document.getElementById('overlay');
+    const restartBtn = document.getElementById('restart');
+
+    let targetColor;
+
+    function rand(arr){return arr[Math.floor(Math.random()*arr.length)];}
+
+    function newTarget(){
+      const textColor = rand(colors);
+      const fontColor = rand(colors);
+      targetEl.textContent = textColor.name;
+      targetEl.style.color = fontColor.css;
+      targetColor = fontColor.css; // 정답 기준은 글자 색상
+    }
+
+    function createGrid(){
+      gridEl.innerHTML = '';
+      for(let i=0;i<16;i++){
+        const textColor = rand(colors);
+        const fontColor = rand(colors);
+        const div = document.createElement('div');
+        div.className = 'cell';
+        div.textContent = textColor.name;
+        div.style.color = fontColor.css;
+        div.addEventListener('click',()=>{
+          if(div.style.color === targetColor){
+            div.remove();
+            if(gridEl.querySelectorAll('.cell').length===0){
+              overlay.style.display='flex';
+            }
+          }
+        });
+        gridEl.appendChild(div);
+      }
+    }
+
+    function startGame(){
+      overlay.style.display='none';
+      newTarget();
+      createGrid();
+    }
+
+    restartBtn.addEventListener('click',startGame);
+
+    window.addEventListener('load',startGame);
+  </script>
+</body>
+</html>
